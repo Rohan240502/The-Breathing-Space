@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — The Breathing Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --forest: #1a3a2a; --forest-lt: #2d6349;
+      --cream: #f5edd8;  --amber: #c8883a;  --amber-lt: #e6a84e;
+      --white: #faf8f3;  --charcoal: #1a1a18; --text: #2c2c28;
+      --text-muted: #6b6659; --danger: #c0392b; --success: #27ae60; --warning: #e67e22;
+      --font-serif: 'Playfair Display', serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: #0f1a14; color: var(--cream); min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+
+    /* SIDEBAR */
+    .admin-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; background: rgba(26,58,42,0.95); flex-shrink: 0;
+      padding: 32px 0; display: flex; flex-direction: column;
+      border-right: 1px solid rgba(200,136,58,.15); position: sticky; top: 0; height: 100vh;
+    }
+    .sidebar-logo {
+      font-family: var(--font-serif); font-size: 1.1rem; color: var(--cream);
+      padding: 0 24px 28px; border-bottom: 1px solid rgba(200,136,58,.15);
+      margin-bottom: 20px;
+    }
+    .sidebar-logo span { color: var(--amber); }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px;
+      font-size: 0.875rem; color: rgba(245,237,216,.65);
+      cursor: pointer; transition: all .2s ease; border: none;
+      background: transparent; width: 100%; text-align: left;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(200,136,58,.15); color: var(--cream);
+    }
+    .nav-item.active { color: var(--amber-lt); }
+    .sidebar-footer { margin-top: auto; padding: 16px 24px; }
+    .back-link {
+      font-size: 0.78rem; color: rgba(245,237,216,.4);
+      display: flex; align-items: center; gap: 6px; transition: color .2s;
+    }
+    .back-link:hover { color: var(--cream); }
+
+    /* MAIN */
+    .admin-main { flex: 1; padding: 40px 48px; overflow-y: auto; }
+    .admin-header { margin-bottom: 36px; }
+    .admin-header h1 { font-family: var(--font-serif); font-size: 2rem; font-weight: 600; color: var(--cream); }
+    .admin-header p { font-size: 0.85rem; color: rgba(245,237,216,.5); margin-top: 4px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+    .stat-card {
+      background: rgba(26,58,42,.6); border: 1px solid rgba(200,136,58,.15);
+      border-radius: 16px; padding: 24px;
+    }
+    .stat-card .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .12em; color: rgba(245,237,216,.45); margin-bottom: 10px; }
+    .stat-card .value { font-family: var(--font-serif); font-size: 2rem; font-weight: 600; color: var(--amber-lt); }
+    .stat-card .sub { font-size: 0.75rem; color: rgba(245,237,216,.35); margin-top: 4px; }
+
+    /* SECTIONS */
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+
+    /* TABLES */
+    .table-card {
+      background: rgba(26,58,42,.4); border: 1px solid rgba(200,136,58,.12);
+      border-radius: 16px; overflow: hidden; margin-bottom: 28px;
+    }
+    .table-card-header {
+      padding: 18px 24px; border-bottom: 1px solid rgba(200,136,58,.12);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .table-card-header h3 { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; }
+    .table-card-header .count { font-size: 0.75rem; background: rgba(200,136,58,.2); color: var(--amber-lt); padding: 3px 10px; border-radius: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .1em; color: rgba(245,237,216,.4); font-weight: 500; padding: 10px 20px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.06); }
+    td { padding: 14px 20px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,.04); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.025); }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: .04em;
+    }
+    .badge-pending  { background: rgba(230,167,78,.15); color: var(--amber-lt); }
+    .badge-confirmed{ background: rgba(39,174,96,.15);  color: #2ecc71; }
+    .badge-ready    { background: rgba(52,152,219,.15);  color: #74b9ff; }
+    .badge-cancelled{ background: rgba(192,57,43,.15);  color: #e17055; }
+    .badge-completed{ background: rgba(39,174,96,.15);  color: #00b894; }
+
+    .status-select {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+      color: var(--cream); border-radius: 8px; padding: 4px 8px; font-size: 0.78rem;
+      font-family: var(--font-sans); cursor: pointer; outline: none;
+    }
+    .status-select:focus { border-color: var(--amber); }
+
+    /* ITEMS PILL LIST */
+    .items-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .item-pill {
+      background: rgba(200,136,58,.12); color: var(--amber-lt);
+      border-radius: 20px; padding: 2px 8px; font-size: 0.72rem;
+    }
+
+    /* MENU ADMIN */
+    .menu-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .menu-admin-card {
+      background: rgba(26,58,42,.5); border: 1px solid rgba(200,136,58,.12);
+      border-radius: 14px; padding: 20px; position: relative;
+      transition: border-color .2s;
+    }
+    .menu-admin-card.unavailable { opacity: .5; }
+    .menu-admin-card:hover { border-color: rgba(200,136,58,.35); }
+    .mac-emoji { font-size: 1.6rem; margin-bottom: 8px; }
+    .mac-name  { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .mac-cat   { font-size: 0.72rem; color: rgba(245,237,216,.45); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+    .mac-price { font-family: var(--font-serif); font-style: italic; color: var(--amber-lt); font-size: 1rem; margin-bottom: 10px; }
+    .mac-desc  { font-size: 0.78rem; color: rgba(245,237,216,.55); line-height: 1.55; margin-bottom: 14px; }
+    .mac-actions { display: flex; gap: 8px; }
+    .mac-btn {
+      flex: 1; padding: 6px 0; border-radius: 8px; font-size: 0.72rem;
+      font-family: var(--font-sans); cursor: pointer; border: 1px solid transparent;
+      font-weight: 500; transition: all .2s;
+    }
+    .mac-btn-toggle { background: rgba(200,136,58,.15); color: var(--amber-lt); border-color: rgba(200,136,58,.2); }
+    .mac-btn-toggle:hover { background: rgba(200,136,58,.3); }
+    .mac-btn-delete { background: rgba(192,57,43,.1); color: #e17055; border-color: rgba(192,57,43,.2); }
+    .mac-btn-delete:hover { background: rgba(192,57,43,.25); }
+
+    /* ADD MENU FORM */
+    .add-menu-form {
+      background: rgba(26,58,42,.5); border: 1px solid rgba(200,136,58,.15);
+      border-radius: 16px; padding: 28px; margin-bottom: 28px;
+    }
+    .add-menu-form h3 { font-family: var(--font-serif); margin-bottom: 20px; font-size: 1.1rem; }
+    .form-row-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .fg { display: flex; flex-direction: column; gap: 5px; }
+    .fg label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(245,237,216,.5); }
+    .fg input, .fg select {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; padding: 10px 12px; color: var(--cream);
+      font-family: var(--font-sans); font-size: 0.875rem; outline: none;
+    }
+    .fg input:focus, .fg select:focus { border-color: var(--amber); }
+    .fg input::placeholder { color: rgba(245,237,216,.3); }
+    .fg select option { background: #1a3a2a; }
+
+    .add-btn {
+      background: var(--amber); color: var(--white);
+      border: none; border-radius: 10px; padding: 11px 28px;
+      font-family: var(--font-sans); font-weight: 500; font-size: 0.875rem;
+      cursor: pointer; transition: background .2s;
+    }
+    .add-btn:hover { background: var(--amber-lt); }
+
+    /* TOAST */
+    .admin-toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--forest); border: 1px solid var(--amber);
+      color: var(--cream); padding: 12px 24px; border-radius: 12px;
+      font-size: 0.875rem; z-index: 1000;
+      transform: translateY(80px); opacity: 0;
+      transition: all .35s ease;
+    }
+    .admin-toast.show { transform: translateY(0); opacity: 1; }
+
+    @media(max-width:900px) {
+      .sidebar { display: none; }
+      .admin-main { padding: 24px 20px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="admin-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">✦ <span>The Breathing Space</span></div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
+      <button class="nav-item" onclick="showSection('orders')">🛒 Orders</button>
+      <button class="nav-item" onclick="showSection('reservations')">📅 Reservations</button>
+      <button class="nav-item" onclick="showSection('menu')">🍵 Menu Manager</button>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/" class="back-link">← Back to Website</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1 id="section-title">Dashboard</h1>
+      <p id="section-sub">Overview of all activity at The Breathing Space.</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <div class="label">Total Orders</div>
+        <div class="value" id="stat-orders">{{ orders|length }}</div>
+        <div class="sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Revenue</div>
+        <div class="value" id="stat-revenue">₹{{ orders | sum(attribute='total') }}</div>
+        <div class="sub">Completed orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Reservations</div>
+        <div class="value" id="stat-res">{{ reservations|length }}</div>
+        <div class="sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Menu Items</div>
+        <div class="value">{{ menu_items|length }}</div>
+        <div class="sub">Active + inactive</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <section class="admin-section active" id="section-dashboard">
+      <!-- Recent Orders -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>Recent Orders</h3>
+          <span class="count">{{ orders|length }} total</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for order in orders[:8] %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td>
+                <div style="font-weight:500">{{ order.customer_name }}</div>
+                <div style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ order.email }}</div>
+              </td>
+              <td>
+                <div class="items-list">
+                  {% for item in order.items %}
+                  <span class="item-pill">{{ item.emoji }} {{ item.name }} ×{{ item.qty }}</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td style="font-family:'Playfair Display',serif;color:var(--amber-lt)">₹{{ order.total }}</td>
+              <td><span class="badge badge-{{ order.status|lower }}">{{ order.status }}</span></td>
+              <td style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ order.created_at[:16] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:rgba(245,237,216,.3)">No orders yet. Menu items are waiting! 🌿</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Recent Reservations -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>Recent Reservations</h3>
+          <span class="count">{{ reservations|length }} total</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Guest</th><th>Date</th><th>Guests</th><th>Space</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for r in reservations[:6] %}
+            <tr>
+              <td>#{{ r.id }}</td>
+              <td><div style="font-weight:500">{{ r.name }}</div><div style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ r.email }}</div></td>
+              <td>{{ r.date }}</td>
+              <td>{{ r.guests }}</td>
+              <td>{{ r.space }}</td>
+              <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:rgba(245,237,216,.3)">No reservations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORDERS SECTION -->
+    <section class="admin-section" id="section-orders">
+      <div class="table-card">
+        <div class="table-card-header"><h3>All Orders</h3><span class="count">{{ orders|length }} total</span></div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Customer</th><th>Items</th><th>Note</th><th>Total</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td><div style="font-weight:500">{{ order.customer_name }}</div><div style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ order.email }}</div>{% if order.phone %}<div style="font-size:.75rem;color:rgba(245,237,216,.35)">{{ order.phone }}</div>{% endif %}</td>
+              <td><div class="items-list">{% for item in order.items %}<span class="item-pill">{{ item.emoji }} {{ item.name }} ×{{ item.qty }}</span>{% endfor %}</div></td>
+              <td style="font-size:.78rem;color:rgba(245,237,216,.5)">{{ order.note or '—' }}</td>
+              <td style="font-family:'Playfair Display',serif;color:var(--amber-lt);font-size:1.05rem">₹{{ order.total }}</td>
+              <td>
+                <select class="status-select" onchange="updateOrderStatus({{ order.id }}, this.value)">
+                  {% for s in ['Pending','Preparing','Ready','Completed','Cancelled'] %}
+                  <option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ order.created_at[:16] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;padding:48px;color:rgba(245,237,216,.3)">No orders yet. 🌿</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RESERVATIONS SECTION -->
+    <section class="admin-section" id="section-reservations">
+      <div class="table-card">
+        <div class="table-card-header"><h3>All Reservations</h3><span class="count">{{ reservations|length }} total</span></div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Guest</th><th>Date</th><th>Guests</th><th>Space</th><th>Status</th><th>Booked At</th></tr>
+          </thead>
+          <tbody>
+            {% for r in reservations %}
+            <tr>
+              <td>#{{ r.id }}</td>
+              <td><div style="font-weight:500">{{ r.name }}</div><div style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ r.email }}</div></td>
+              <td style="font-weight:500">{{ r.date }}</td>
+              <td>{{ r.guests }}</td>
+              <td><span class="badge badge-pending">{{ r.space }}</span></td>
+              <td>
+                <select class="status-select" onchange="updateResStatus({{ r.id }}, this.value)">
+                  {% for s in ['Pending','Confirmed','Cancelled'] %}
+                  <option value="{{ s }}" {% if s == r.status %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td style="font-size:.75rem;color:rgba(245,237,216,.45)">{{ r.created_at[:16] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;padding:48px;color:rgba(245,237,216,.3)">No reservations yet. 📅</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MENU MANAGER SECTION -->
+    <section class="admin-section" id="section-menu">
+      <!-- Add Item Form -->
+      <div class="add-menu-form">
+        <h3>+ Add New Menu Item</h3>
+        <div class="form-row-admin">
+          <div class="fg"><label>Item Name *</label><input type="text" id="new-name" placeholder="Forest Green Matcha" /></div>
+          <div class="fg"><label>Category *</label>
+            <select id="new-cat">
+              <option>Hot Brews</option><option>Cold Sips</option>
+              <option>Light Bites</option><option>Maker's Loft</option>
+            </select>
+          </div>
+          <div class="fg"><label>Price (₹) *</label><input type="number" id="new-price" placeholder="240" /></div>
+          <div class="fg"><label>Emoji</label><input type="text" id="new-emoji" placeholder="🍵" maxlength="4" /></div>
+        </div>
+        <div class="form-row-admin">
+          <div class="fg" style="grid-column:1/-1"><label>Description</label><input type="text" id="new-desc" placeholder="A short, delicious description…" /></div>
+        </div>
+        <button class="add-btn" onclick="addMenuItem()">Add to Menu ✦</button>
+      </div>
+
+      <!-- Existing Items -->
+      <div class="table-card-header" style="margin-bottom:16px;background:none;border:none;padding:0">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem">Current Menu Items</h3>
+        <span class="count">{{ menu_items|length }} items</span>
+      </div>
+      <div class="menu-admin-grid" id="menu-admin-grid">
+        {% for item in menu_items %}
+        <div class="menu-admin-card {% if not item.available %}unavailable{% endif %}" id="mac-{{ item.id }}">
+          <div class="mac-emoji">{{ item.emoji or '🍽️' }}</div>
+          <div class="mac-name">{{ item.name }}</div>
+          <div class="mac-cat">{{ item.category }}</div>
+          <div class="mac-price">₹{{ item.price }}</div>
+          <div class="mac-desc">{{ item.description }}</div>
+          <div class="mac-actions">
+            <button class="mac-btn mac-btn-toggle" onclick="toggleItem({{ item.id }})">
+              {{ '✓ Available' if item.available else '✗ Unavailable' }}
+            </button>
+            <button class="mac-btn mac-btn-delete" onclick="deleteItem({{ item.id }})">Delete</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="admin-toast" id="admin-toast"></div>
+
+<script>
+  const sections = {
+    dashboard:    { el: 'section-dashboard',    title: 'Dashboard',      sub: 'Overview of all activity.' },
+    orders:       { el: 'section-orders',       title: 'Orders',         sub: 'Manage and update all food & loft orders.' },
+    reservations: { el: 'section-reservations', title: 'Reservations',   sub: 'View and confirm all table reservations.' },
+    menu:         { el: 'section-menu',         title: 'Menu Manager',   sub: 'Add, toggle, or remove menu items.' },
+  };
+
+  function showSection(key) {
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(sections[key].el).classList.add('active');
+    document.getElementById('section-title').textContent = sections[key].title;
+    document.getElementById('section-sub').textContent   = sections[key].sub;
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.textContent.toLowerCase().includes(key.substring(0,4))) btn.classList.add('active');
+    });
+    // hide stats if not dashboard
+    document.getElementById('stats-grid').style.display = key === 'dashboard' ? 'grid' : 'none';
+  }
+
+  function toast(msg, ok=true) {
+    const t = document.getElementById('admin-toast');
+    t.textContent = (ok ? '✓ ' : '✗ ') + msg;
+    t.style.borderColor = ok ? 'var(--amber)' : '#e17055';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  async function updateOrderStatus(id, status) {
+    const r = await fetch(`/api/order/status/${id}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) });
+    const d = await r.json();
+    toast(d.success ? `Order #${id} → ${status}` : 'Update failed', d.success);
+  }
+
+  async function updateResStatus(id, status) {
+    const r = await fetch(`/api/reservation/status/${id}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) });
+    const d = await r.json();
+    toast(d.success ? `Reservation #${id} → ${status}` : 'Update failed', d.success);
+  }
+
+  async function addMenuItem() {
+    const name  = document.getElementById('new-name').value.trim();
+    const cat   = document.getElementById('new-cat').value;
+    const price = parseInt(document.getElementById('new-price').value);
+    const emoji = document.getElementById('new-emoji').value.trim() || '🍽️';
+    const desc  = document.getElementById('new-desc').value.trim();
+    if (!name || !price) return toast('Name and price are required.', false);
+    const r = await fetch('/api/menu/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name,category:cat,price,emoji,description:desc}) });
+    const d = await r.json();
+    if (d.success) { toast('Menu item added!'); location.reload(); }
+    else toast('Error adding item.', false);
+  }
+
+  async function toggleItem(id) {
+    const r = await fetch(`/api/menu/toggle/${id}`, { method:'POST' });
+    const d = await r.json();
+    if (d.success) {
+      const card = document.getElementById(`mac-${id}`);
+      const btn  = card.querySelector('.mac-btn-toggle');
+      if (d.available) { card.classList.remove('unavailable'); btn.textContent = '✓ Available'; }
+      else             { card.classList.add('unavailable');    btn.textContent = '✗ Unavailable'; }
+      toast(`Item ${d.available ? 'enabled' : 'disabled'}.`);
+    }
+  }
+
+  async function deleteItem(id) {
+    if (!confirm('Delete this item permanently?')) return;
+    const r = await fetch(`/api/menu/delete/${id}`, { method:'DELETE' });
+    const d = await r.json();
+    if (d.success) { document.getElementById(`mac-${id}`).remove(); toast('Item deleted.'); }
+    else toast('Delete failed.', false);
+  }
+</script>
+</body>
+</html>

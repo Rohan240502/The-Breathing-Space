@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The Breathing Space — A multi-sensory sanctuary where art, nature, and stillness meet." />
+  <title>The Breathing Space | Where Art, Nature & Stillness Meet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor" class="cursor"></div>
+  <div id="cursor-follower" class="cursor-follower"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== CART SIDEBAR ===== -->
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+      <h2 class="cart-title">Your Order <span id="cart-badge-sidebar"></span></h2>
+      <button class="cart-close" id="cart-close" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-body" id="cart-body">
+      <div class="cart-empty" id="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <p>Your cart is empty.</p>
+        <p class="cart-empty-sub">Add something delicious from our menu below!</p>
+      </div>
+      <div id="cart-items"></div>
+    </div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <span id="cart-total">₹0</span>
+      </div>
+      <form id="order-form" class="order-form">
+        <div class="form-group">
+          <label for="order-name">Your Name *</label>
+          <input type="text" id="order-name" placeholder="Rohan Yadav" required />
+        </div>
+        <div class="form-group">
+          <label for="order-email">Email *</label>
+          <input type="email" id="order-email" placeholder="hello@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="order-phone">Phone</label>
+          <input type="tel" id="order-phone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label for="order-note">Special Note</label>
+          <input type="text" id="order-note" placeholder="Any allergies or requests?" />
+        </div>
+        <button type="submit" class="btn-primary btn-full" id="place-order-btn">
+          Place Order — <span id="order-total-btn">₹0</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar" class="navbar">
+    <div class="nav-logo">
+      <span class="logo-leaf">✦</span>
+      <span>The Breathing Space</span>
+    </div>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#spaces">Our Spaces</a></li>
+      <li><a href="#makers-loft">Maker's Loft</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#contact">Visit Us</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="cart-trigger" id="cart-trigger" aria-label="Open cart">
+        🛒 <span class="cart-badge" id="cart-badge">{{ cart_count }}</span>
+      </button>
+      <a href="/admin" class="nav-admin-link" id="admin-link">Admin ↗</a>
+      <button class="nav-reserve" id="reserve-btn">Reserve a Table</button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section id="home" class="hero">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <img src="{{ url_for('static', filename='images/hero.png') }}" alt="The Breathing Space" class="hero-img" onerror="this.style.display='none'" />
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">A Sanctuary for the Slow-Lived Life</p>
+      <h1 class="hero-title">
+        <span class="line">The</span>
+        <span class="line italic">Breathing</span>
+        <span class="line">Space</span>
+      </h1>
+      <p class="hero-sub">Where Art, Nature, and Stillness Meet.</p>
+      <div class="hero-cta">
+        <a href="#menu" class="btn-primary" id="hero-menu">Explore Our Menu</a>
+        <a href="#makers-loft" class="btn-ghost" id="hero-loft">Visit the Maker's Loft →</a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </section>
+
+  <!-- ===== MARQUEE ===== -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <span>Café</span><span class="dot">✦</span>
+      <span>Bookstore</span><span class="dot">✦</span>
+      <span>Botanical Garden</span><span class="dot">✦</span>
+      <span>Pottery</span><span class="dot">✦</span>
+      <span>Resin Art</span><span class="dot">✦</span>
+      <span>Perfume Making</span><span class="dot">✦</span>
+      <span>Slow Living</span><span class="dot">✦</span>
+      <span>Mental Peace</span><span class="dot">✦</span>
+      <span>Café</span><span class="dot">✦</span>
+      <span>Bookstore</span><span class="dot">✦</span>
+      <span>Botanical Garden</span><span class="dot">✦</span>
+      <span>Pottery</span><span class="dot">✦</span>
+      <span>Resin Art</span><span class="dot">✦</span>
+      <span>Perfume Making</span><span class="dot">✦</span>
+      <span>Slow Living</span><span class="dot">✦</span>
+      <span>Mental Peace</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="about section">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text">
+          <span class="section-label reveal-up">Our Story</span>
+          <h2 class="section-title reveal-up">A Third Space <em>for the Modern Soul</em></h2>
+          <p class="about-lead reveal-up">The Breathing Space is a multi-sensory sanctuary designed for the art of slowing down.</p>
+          <p class="about-body reveal-up">On our ground floor, find your focus in a sun-drenched garden where butterflies fly free, or get lost in a book amidst the warmth of amber lights and deep wood furniture.</p>
+          <p class="about-body reveal-up">On our upper floor, the 'Maker's Loft' invites your hands to create — from the meditative spin of the pottery wheel to the intimate alchemy of bespoke perfume making. <strong>Welcome to the slow life.</strong></p>
+          <div class="about-mission reveal-up">
+            <div class="mission-icon">☙</div>
+            <p class="mission-text">To provide a physical breathing room where nature and craft intersect, allowing every visitor to return to themselves through the beauty of the handcrafted and the stillness of the garden.</p>
+          </div>
+        </div>
+        <div class="about-visuals">
+          <div class="about-card about-card-main reveal-right">
+            <img src="{{ url_for('static', filename='images/garden.png') }}" alt="Botanical garden" onerror="this.style.display='none'" />
+            <div class="about-card-label">The Garden</div>
+          </div>
+          <div class="about-card about-card-sm reveal-right delay-1">
+            <img src="{{ url_for('static', filename='images/bookstore.png') }}" alt="Reading nook" onerror="this.style.display='none'" />
+            <div class="about-card-label">The Bookstore</div>
+          </div>
+          <div class="about-stats reveal-right delay-2">
+            <div class="stat"><span class="stat-num">4</span><span class="stat-label">Unique Spaces</span></div>
+            <div class="stat"><span class="stat-num">19</span><span class="stat-label">Menu Items</span></div>
+            <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Moments of Peace</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AUDIENCE ===== -->
+  <section class="audience section-dark">
+    <div class="container">
+      <span class="section-label section-label-light reveal-up">Who We Welcome</span>
+      <h2 class="section-title light reveal-up">The <em>Modern Soul</em></h2>
+      <div class="audience-grid">
+        <div class="audience-card reveal-up"><div class="audience-icon">💻</div><h3>The Remote Worker</h3><p>Seeking a 'Garden Office' with peace, quiet, and genuine focus away from the noise.</p></div>
+        <div class="audience-card reveal-up delay-1"><div class="audience-icon">🏺</div><h3>The Hobbyist</h3><p>Looking for tactile, hands-on creativity — pottery, resin, painting and more.</p></div>
+        <div class="audience-card reveal-up delay-2"><div class="audience-icon">📖</div><h3>The Bibliophile</h3><p>Readers seeking a cozy, sunlit corner to lose themselves in forgotten worlds.</p></div>
+        <div class="audience-card reveal-up delay-3"><div class="audience-icon">✨</div><h3>The Aesthetic Seeker</h3><p>Gen-Z & Millennials seeking 'Instagrammable' yet deeply authentic experiences.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SPACES ===== -->
+  <section id="spaces" class="spaces section">
+    <div class="container">
+      <span class="section-label reveal-up">Ground Floor</span>
+      <h2 class="section-title reveal-up">The Café <em>&</em> Bookstore</h2>
+    </div>
+    <div class="space-block space-block-left">
+      <div class="space-block-img reveal-right">
+        <img src="{{ url_for('static', filename='images/hero.png') }}" alt="The Café" onerror="this.style.display='none'" />
+        <div class="space-badge">The Café</div>
+      </div>
+      <div class="space-block-text reveal-up">
+        <h3>It's not just a café.</h3>
+        <p class="space-desc">It's a place where memories return, conversations never end, and every cup of coffee feels like home.</p>
+        <ul class="space-features">
+          <li><span class="feat-icon">💡</span><div><strong>The Glow</strong><p>Permanent 'Golden Hour' lighting using warm amber Edison bulbs.</p></div></li>
+          <li><span class="feat-icon">🌲</span><div><strong>The Palette</strong><p>Deep brown wood furniture, exposed brick, and forest green accents.</p></div></li>
+          <li><span class="feat-icon">🎵</span><div><strong>The Sound</strong><p>A 'Lo-Fi' sanctuary — only the gentle hum of the espresso machine.</p></div></li>
+        </ul>
+        <a href="#menu" class="btn-primary mt-2" style="margin-top:28px; display:inline-flex;">View Our Menu →</a>
+      </div>
+    </div>
+    <div class="space-block space-block-right">
+      <div class="space-block-text reveal-up">
+        <h3>It's not just a bookstore.</h3>
+        <p class="space-desc">A place where forgotten stories find silence, and you get lost in worlds that feel more real than your own.</p>
+        <ul class="space-features">
+          <li><span class="feat-icon">📚</span><div><strong>The Selection</strong><p>A 'slow-reading' library focused on art, poetry, nature, and philosophy.</p></div></li>
+          <li><span class="feat-icon">🛋️</span><div><strong>The Reading Nooks</strong><p>Oversized velvet armchairs tucked between floor-to-ceiling bookshelves.</p></div></li>
+          <li><span class="feat-icon">🎁</span><div><strong>'Blind Date with a Book'</strong><p>Books wrapped in brown paper — only 'vibe' descriptions. Discover something new.</p></div></li>
+        </ul>
+      </div>
+      <div class="space-block-img reveal-left">
+        <img src="{{ url_for('static', filename='images/bookstore.png') }}" alt="The Bookstore" onerror="this.style.display='none'" />
+        <div class="space-badge">The Bookstore</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GARDEN ===== -->
+  <section class="garden-section">
+    <div class="garden-bg">
+      <img src="{{ url_for('static', filename='images/garden.png') }}" alt="Botanical garden" class="garden-bg-img" onerror="this.style.display='none'" />
+      <div class="garden-overlay"></div>
+    </div>
+    <div class="garden-content container">
+      <span class="section-label section-label-light reveal-up">Sun-Drenched Sanctuary</span>
+      <h2 class="garden-title reveal-up">The Botanical <em>Garden</em></h2>
+      <p class="garden-body reveal-up">Where plants bloom quietly and butterflies drift through the air. The freshness here isn't just something you feel — it's something you breathe in deeply. It clears your mind, slows your thoughts, and fills you with a calm sense of peace.</p>
+      <a href="#contact" class="btn-primary btn-light reveal-up">Plan Your Visit</a>
+    </div>
+  </section>
+
+  <!-- ===== MAKER'S LOFT ===== -->
+  <section id="makers-loft" class="loft section">
+    <div class="container">
+      <span class="section-label reveal-up">Upper Floor</span>
+      <h2 class="section-title reveal-up">The Maker's <em>Loft</em></h2>
+      <p class="loft-subtitle reveal-up">A space where you don't just sit — you create.</p>
+      <div class="loft-grid" id="loft-grid">
+        <!-- Dynamically rendered from JS but also static fallback -->
+        <div class="loft-card reveal-up">
+          <div class="loft-card-img"><img src="{{ url_for('static', filename='images/pottery.png') }}" alt="Pottery" onerror="this.style.display='none'"/><div class="loft-icon-display loft-fallback">🏺</div><div class="loft-card-num">01</div></div>
+          <div class="loft-card-body"><h3>Pottery & Clay Corner</h3><p>Shape your thoughts into art on the meditative spin of the pottery wheel.</p><button class="loft-link add-to-cart-loft" data-name="Pottery Wheel Session" data-price="800" data-emoji="🏺">Book a Session →</button></div>
+        </div>
+        <div class="loft-card reveal-up delay-1">
+          <div class="loft-card-img loft-card-img-alt"><div class="loft-icon-display">🌊</div><div class="loft-card-num">02</div></div>
+          <div class="loft-card-body"><h3>Resin Art Studio</h3><p>Capture beauty in every detail. Pour your imagination into stunning resin works.</p><button class="loft-link add-to-cart-loft" data-name="Resin Art Workshop" data-price="950" data-emoji="🌊">Book a Session →</button></div>
+        </div>
+        <div class="loft-card reveal-up delay-2">
+          <div class="loft-card-img loft-card-img-alt2"><div class="loft-icon-display">🌸</div><div class="loft-card-num">03</div></div>
+          <div class="loft-card-body"><h3>Perfume Workshop</h3><p>The intimate alchemy of bespoke perfume making with 30+ botanical accords.</p><button class="loft-link add-to-cart-loft" data-name="Perfume Making Workshop" data-price="1200" data-emoji="🌸">Book a Session →</button></div>
+        </div>
+        <div class="loft-card reveal-up delay-3">
+          <div class="loft-card-img loft-card-img-alt3"><div class="loft-icon-display">🎨</div><div class="loft-card-num">04</div></div>
+          <div class="loft-card-body"><h3>Painting & Sketching Zone</h3><p>Express what words can't. Open studio session with all materials provided.</p><button class="loft-link add-to-cart-loft" data-name="Painting & Sketching" data-price="600" data-emoji="🎨">Book a Session →</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUOTE ===== -->
+  <section class="quote-section">
+    <div class="container">
+      <blockquote class="big-quote reveal-up">
+        <span class="quote-mark">"</span>
+        In a world that's always rushing, we invite you to create a space where the clock slows down. Because the best ideas don't always come from work — they come from <em>breathing space</em>.
+        <span class="quote-mark closing-mark">"</span>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ===== LIVE MENU (from API) ===== -->
+  <section id="menu" class="menu-section section-dark">
+    <div class="container">
+      <span class="section-label section-label-light reveal-up">Sip, Savour & Create</span>
+      <h2 class="section-title light reveal-up">Our <em>Full Menu</em></h2>
+      <p class="menu-subtitle reveal-up">Click any item to add it to your order.</p>
+
+      <!-- Filter tabs -->
+      <div class="menu-tabs reveal-up" id="menu-tabs">
+        <button class="menu-tab active" data-cat="all">All</button>
+        <button class="menu-tab" data-cat="Hot Brews">☕ Hot Brews</button>
+        <button class="menu-tab" data-cat="Cold Sips">🧊 Cold Sips</button>
+        <button class="menu-tab" data-cat="Light Bites">🍽️ Light Bites</button>
+        <button class="menu-tab" data-cat="Maker's Loft">🏺 Maker's Loft</button>
+      </div>
+
+      <!-- Menu grid (dynamically populated) -->
+      <div class="menu-dynamic-grid" id="menu-dynamic-grid">
+        <div class="menu-loading" id="menu-loading">
+          <div class="loader"></div>
+          <p>Loading menu…</p>
+        </div>
+      </div>
+
+      <!-- Cart CTA -->
+      <div class="menu-cart-cta reveal-up" id="menu-cart-cta" style="display:none">
+        <p>You have items in your cart!</p>
+        <button class="btn-primary" id="view-cart-btn">View Cart & Order 🛒</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== USP ===== -->
+  <section class="usp section-dark" style="background: var(--forest);">
+    <div class="container">
+      <span class="section-label section-label-light reveal-up">Our Strength</span>
+      <h2 class="section-title light reveal-up">What Makes Us <em>Unique</em></h2>
+      <div class="usp-grid">
+        <div class="usp-item reveal-up"><div class="usp-num">01</div><h3>All-in-One Sanctuary</h3><p>Café + Bookstore + Botanical Garden + Creative Workshops under one roof.</p></div>
+        <div class="usp-item reveal-up delay-1"><div class="usp-num">02</div><h3>Mental Peace First</h3><p>Every design decision — lighting, sound, scent — is calibrated for calm and creativity.</p></div>
+        <div class="usp-item reveal-up delay-2"><div class="usp-num">03</div><h3>Active & Passive Experiences</h3><p>Sit and breathe, or get your hands in clay and resin. We have a space for every mood.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section class="reviews section">
+    <div class="container">
+      <span class="section-label reveal-up">Voices from Our Guests</span>
+      <h2 class="section-title reveal-up">Customer <em>Experience</em></h2>
+      <p class="reviews-sub reveal-up">Every corner where every sip feels comforting and every moment feels unhurried.</p>
+      <div class="reviews-grid">
+        <div class="review-card reveal-up"><div class="stars">★★★★★</div><p class="review-text">"Where different plants bloom quietly and butterflies drift through the air. The freshness here isn't just something you feel — it's something you breathe in deeply."</p><div class="reviewer"><div class="reviewer-avatar">A</div><div><strong>Aarav M.</strong><span>Garden Regular</span></div></div></div>
+        <div class="review-card review-card-feature reveal-up delay-1"><div class="stars">★★★★★</div><p class="review-text">"It clears your mind, slows your thoughts, and fills you with a calm sense of peace. I come here every weekend and leave a completely different person."</p><div class="reviewer"><div class="reviewer-avatar">S</div><div><strong>Samaira K.</strong><span>Pottery Workshop Enthusiast</span></div></div></div>
+        <div class="review-card reveal-up delay-2"><div class="stars">★★★★★</div><p class="review-text">"The Blind Date with a Book idea is genius. I've discovered three of my favourite books that way. The reading nooks feel like a secret world."</p><div class="reviewer"><div class="reviewer-avatar">P</div><div><strong>Priya R.</strong><span>Bibliophile</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT / RESERVATION ===== -->
+  <section id="contact" class="contact section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-text reveal-up">
+          <span class="section-label">Find Us</span>
+          <h2 class="section-title">Visit the <em>Space</em></h2>
+          <div class="contact-details">
+            <div class="contact-item"><span class="contact-icon">🕐</span><div><strong>Opening Hours</strong><p>Tuesday – Sunday: 9:00 AM – 10:00 PM</p><p>Monday: Closed (For the Maker's Rest)</p></div></div>
+            <div class="contact-item"><span class="contact-icon">📍</span><div><strong>Location</strong><p>The Breathing Space, Ground + Upper Floor</p><p>Garden District, Mumbai</p></div></div>
+            <div class="contact-item"><span class="contact-icon">📞</span><div><strong>Reservations</strong><p>+91 98765 43210</p><p>hello@thebreathingspace.in</p></div></div>
+          </div>
+        </div>
+        <div class="contact-reserve-form reveal-left">
+          <h3>Reserve Your Spot</h3>
+          <form class="reserve-form" id="reservation-form">
+            <div class="form-group"><label for="res-name">Your Name *</label><input type="text" id="res-name" placeholder="Rohan Yadav" required /></div>
+            <div class="form-group"><label for="res-email">Email *</label><input type="email" id="res-email" placeholder="hello@email.com" required /></div>
+            <div class="form-row">
+              <div class="form-group"><label for="res-date">Date *</label><input type="date" id="res-date" required /></div>
+              <div class="form-group"><label for="res-guests">Guests</label><select id="res-guests"><option>1 Guest</option><option selected>2 Guests</option><option>3-4 Guests</option><option>5+ Guests</option></select></div>
+            </div>
+            <div class="form-group"><label for="res-space">Preferred Space</label><select id="res-space"><option>The Café</option><option>The Bookstore Nook</option><option>The Garden</option><option>The Maker's Loft</option></select></div>
+            <button type="submit" class="btn-primary btn-full" id="form-submit">Confirm Reservation ✓</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo">✦ The Breathing Space</div>
+          <p>A sanctuary for the hands, the heart,<br/>and the slow-lived life.</p>
+          <p class="footer-build">Built with Flask + SQLite 🐍</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-col"><h4>Explore</h4><ul><li><a href="#about">About Us</a></li><li><a href="#spaces">The Café</a></li><li><a href="#spaces">The Bookstore</a></li><li><a href="#makers-loft">Maker's Loft</a></li></ul></div>
+          <div class="footer-col"><h4>Order</h4><ul><li><a href="#menu">Hot Brews</a></li><li><a href="#menu">Cold Sips</a></li><li><a href="#menu">Light Bites</a></li><li><a href="#menu">Loft Sessions</a></li></ul></div>
+          <div class="footer-col"><h4>Connect</h4><ul><li><a href="#">Instagram</a></li><li><a href="#">Pinterest</a></li><li><a href="/admin">Admin Panel</a></li><li><a href="#contact">Contact</a></li></ul></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 The Breathing Space. This isn't just what we do — it's who we are.</p>
+        <div class="footer-tagline">WHERE ART, NATURE, AND STILLNESS MEET.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="success-modal">
+      <div class="modal-icon" id="modal-icon">✦</div>
+      <h3 id="modal-title">You're All Set!</h3>
+      <p id="modal-message">Your request has been received.</p>
+      <p id="modal-sub" style="font-size:0.8rem;color:var(--text-muted);margin-top:8px"></p>
+      <button class="btn-primary" id="modal-close" style="margin-top:20px">Close</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
