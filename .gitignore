@@ -1,8 +1,36 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
+*.pyd
+.Python
+
+# Virtual Environment
+.venv/
+venv/
+env/
+ENV/
+
+# Flask / SQLite
 *.db
+*.sqlite3
+instance/
+
+# OS
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temp
 *.log
-website_only.zip
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+
+# Zip / Build artifacts
+*.zip
+*.egg-info/
+dist/
+build/
